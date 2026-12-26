@@ -1,0 +1,8 @@
+"use client";
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+export function LoginForm(){const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [busy,setBusy]=useState(false);const router=useRouter();
+ async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);try{const supabase=createClient();const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;const {data}=await supabase.from("profiles").select("role").single();if(data?.role!=="admin"){await supabase.auth.signOut();throw new Error("Akun ini belum memiliki hak administrator.");}router.push("/admin");router.refresh();}catch(err:any){toast.error(err.message||"Gagal masuk");}finally{setBusy(false);}}
+ return <form onSubmit={submit} className="grid gap-4"><label className="text-xs font-bold">Email administrator<input className="input mt-2" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@contoh.id"/></label><label className="text-xs font-bold">Kata sandi<input className="input mt-2" type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Masukkan kata sandi"/></label><button disabled={busy} className="bg-[#08765b] text-white py-3 rounded font-bold text-sm disabled:opacity-50">{busy?"Memproses...":"Masuk ke Dashboard"}</button></form>}

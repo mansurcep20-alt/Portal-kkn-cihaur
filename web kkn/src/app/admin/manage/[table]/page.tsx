@@ -1,0 +1,5 @@
+import { notFound,redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { ContentManager } from "./content-manager";
+const allowed=["articles","programs","activities","galleries","members","village_profiles"];
+export default async function ManagePage({params}:{params:Promise<{table:string}>}){const {table}=await params;if(!allowed.includes(table))notFound();const supabase=await createClient();if(!supabase)redirect("/admin/login");const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/admin/login");const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();if(profile?.role!=="admin")redirect("/admin/login");const {data}=await supabase.from(table).select("*").order("created_at",{ascending:false}).limit(100);return <ContentManager table={table} initialRows={data||[]}/>}
